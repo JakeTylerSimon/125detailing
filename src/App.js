@@ -11,7 +11,7 @@ function App() {
     <div className="App">
       <div className="logo">
         <img src={Logo} alt="" />
-      </div> 
+      </div>
       <div className="textBg">
         <div className="text">
           <h1>125 Detailing</h1>

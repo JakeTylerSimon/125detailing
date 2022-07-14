@@ -7,30 +7,48 @@
   width: 25%;
 }
 
+.logo {
+  padding-bottom: 40px;
+}
+
 .textBg {
   background-color: lightgray;
 }
 
 h1, h2, h3, h4, p {
   margin: 0;
+  padding: 20px 20px 0;
+}
+
+.number {
+  padding-bottom: 20px;
 }
 
 .text {
-  max-width: 760px;
+  max-width: 1110px;
   margin: auto;
 }
 
 .images img {
-  width: 50%;
-  height: 50%;
+  width: 40%;
+  height: 40%;
+  margin: 40px;
 }
 
 .images {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
+  background-color: lightblue;
+  justify-content: center;
 }
 
+@media only screen and (max-width: 800px) {
+  .images img {
+    width: 75%;
+    height: 75%;
+  }
+}
 
 .App-header {
   background-color: #282c34;

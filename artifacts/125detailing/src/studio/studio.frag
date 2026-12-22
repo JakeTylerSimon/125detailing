@@ -1,0 +1,61 @@
+in vec2 st;
+out vec4 frag;
+uniform vec2 viewport;
+void main(){
+ vec2 q=(st-lens.zw)*vec2(lens.y,1.)/lens.x;
+ vec3 ray=normalize(axes*vec3(q,1.));
+ vec2 delta=(st-lens.zw)*vec2(lens.y,1.);
+ vec2 relative=delta*vec2(.9,1.);
+ float g=exp(-dot(relative,relative)*2.5);
+ vec4 texA=tex(vec2(st.x*.57-clock*.002,st.y*.65));
+ vec4 texB=tex(vec2(st.x*1.24+clock*.003,st.y*.99));
+ float fog=.49+.47*texA.a+.34*texB.b+.26*texA.b;
+ vec3 sky=vec3(.025,.033,.047)+g*fog*vec3(.055,.071,.103)+vec3(.16,.224,.338)*exp(-sq((relative.x-.21)*2.)-sq((relative.y-.09)*7.))*fog;
+ float beam=delta.x-delta.y*.72;
+ sky+=vec3(.091,.112,.15)*gate(beam,-.52,-.48,.033)*g;
+ sky+=vec3(.067,.122,.24)*gate(beam,.23,.45,.24)*g;
+ float l=delta.y-.105-delta.x*.034;
+ float halo=exp(-abs(l)*17.)*.4+exp(-abs(l)*90.)*.24;
+ sky+=vec3(.024,.18,.68)*halo*g;
+ float bars=gate(beam,.346,.364,.006)+gate(beam,.401,.414,.006)+gate(beam,.453,.461,.006);
+ sky+=ice*bars*gate(delta.y,.09,.48,.01)*.21;
+ sky+=vec3(.62,.84,1.)*gate(beam,.35,.36,.03)*g*.23;
+ sky+=vec3(.05,.07,.12)*fog*gate(beam,-.3,.24,.23)*g;
+ sky+=vec3(.1,.26,.73)*(1.-smoothstep(.0002,.003,abs(l)))*gate(abs(delta.x),.22,.82,.04);
+
+ vec3 color=sky;
+ if(ray.y<-.0001){
+   float t=eye.y/(-ray.y);
+   vec3 p=eye+ray*t;
+   vec2 uv=p.xz;
+   vec4 a=tex(uv*.343);
+   vec4 b=tex(uv*1.42);
+   float wet=sat(smoothstep(.22,.74,a.w+.19*b.g)*.87);
+   float noise=a.r*.42+a.g*.23+a.b*.12+b.r*.36;
+   float region=smoothstep(2.1,10.,length(uv));
+   float pool=exp(-sq(length(uv-vec2(1.0,1.1))*.28));
+   float contact=max(abs(uv.x)-.84,abs(uv.y)-1.87);
+   float ao=.99*(1.-smoothstep(-.28,.66,contact));
+   float wheels=length(vec2(abs(uv.x)-.85,abs(uv.y-.17)-1.33)*vec2(1.4,1.));
+   ao=max(ao,1.-smoothstep(.1,.54,wheels));
+   float back=dot(p.xz,axes[2].xz);
+   float mist=exp(-sq((back-3.0)*.27))*g;
+   float sid=dot(p.xz,axes[0].xz);
+   float streak=exp(-sq((sid+1.45)*2.0))+.5*exp(-sq((sid-1.8)*2.7));
+   vec3 floorCol=vec3(.04,.051,.065)+pool*vec3(.08,.112,.164)+(.75+streak)*mist*vec3(.22,.285,.36);
+   floorCol+=(.036*noise+(.042+.15*wet)*pow(noise*1.4,3.))*vec3(.49,.72,1.)*(.12+.88*g);
+   floorCol*=.62+noise*.83;
+   vec2 off=(vec2(a.g*.67+a.r*.33,b.r*.22+a.g*.26+a.b*.52)-.5)*vec2(.024,.165);
+   vec2 mp=st+off*(1.1-wet*.66);
+   vec4 reflected=texture(reflection,mp)*.47+texture(reflection,mp+vec2(.004,.017))*.24+texture(reflection,mp+vec2(-.002,-.006))*.29;
+   floorCol*=1.-ao*.96;
+   floorCol*=1.-reflected.a*.6;
+   floorCol+=reflected.rgb*(.095+.38*wet)*(.68+noise*.51)*(1.-ao*.86);
+   floorCol+=streak*beam*beam*vec3(.26,.35,.54)*(.35+noise)*smoothstep(1.,3.,-back);
+   color=mix(floorCol,sky,region);
+ }
+ float v=1.-.55*smoothstep(.48,1.17,length(delta));
+ color*=v;
+ color+=.015*(tex(gl_FragCoord.xy/512.).r-.5);
+ frag=vec4(color,1.);
+}
